@@ -17,13 +17,11 @@ class OrderManager private (numberOfWorkers: Int) {
   private val idLock = new AnyRef
   private val runningPromise: Promise[Boolean] = Promise.successful(true)
   
-  // Запускаем обработчики заказов через Future
   private val workers: LazyList[Future[Unit]] = 
     LazyList.from(1 to numberOfWorkers).map(i => 
       processOrdersRecursive(s"Обработчик-$i")
     )
-  
-  // Функциональный рекурсивный обработчик заказов
+
   private def processOrdersRecursive(handlerName: String): Future[Unit] = {
     def processNext(): Future[Unit] = {
       val orderOpt = queueLock.synchronized {
@@ -41,8 +39,7 @@ class OrderManager private (numberOfWorkers: Int) {
     
     processNext()
   }
-  
-  // Обработка одного заказа через Future
+
   private def processOrder(handlerName: String, order: Order): Future[Unit] = {
     val startTime = System.currentTimeMillis()
     println(s"[НАЧАЛО] $handlerName начинает обработку заказа #${order.id} (${order.event.title})")
@@ -62,7 +59,7 @@ class OrderManager private (numberOfWorkers: Int) {
       })
   }
   
-  // Функциональная задержка через Future
+  // Задержка через Future
   private def delayFuture(duration: FiniteDuration): Future[Unit] = {
     val promise = Promise[Unit]()
     val scheduler = new java.util.Timer()
@@ -145,12 +142,12 @@ class OrderManager private (numberOfWorkers: Int) {
         val eventType = orderData(0).toIntOption.getOrElse(1)
         val details = InputReader.readEventDetailsLazyList(eventType).head
         Some(Array(
-          orderData(0), // eventType
-          orderData(1), // title
-          orderData(2), // datetime
-          orderData(3), // description
-          orderData(4), // schedule
-          details       // event details
+          orderData(0),
+          orderData(1),
+          orderData(2),
+          orderData(3),
+          orderData(4),
+          details
         ))
       }
     }.flatMap {
